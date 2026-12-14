@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Datos en 3D · Feria de Ciencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{
+    --paper:#f7f3ea; --ink:#18263a; --muted:#5f6c7d; --line:#e2dccd; --card:#fff;
+    --navy:#1f3b63; --accent:#e0603f; --teal:#1f8a83; --soft:#f1ebdf; --gold:#f2b33d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Inter",system-ui,sans-serif}
+  a{color:var(--teal)}
+  .top{background:var(--navy);color:#fff;padding:22px 20px 0}
+  .top .in{max-width:1180px;margin:0 auto}
+  .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .top h1{font-family:"Fraunces",Georgia,serif;font-size:34px;margin:4px 0 2px;line-height:1.1}
+  .top p{margin:0 0 16px;color:#cdd8e8;max-width:720px}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav button{background:transparent;color:#cdd8e8;border:none;border-radius:12px 12px 0 0;padding:12px 18px;font:600 14.5px "Inter",sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+  nav button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.15);font-size:12.5px}
+  nav button.on{background:var(--paper);color:var(--navy)}
+  nav button.on .n{background:var(--accent);color:#fff}
+  main{max-width:1180px;margin:0 auto;padding:26px 20px 80px}
+  .panel{display:none}.panel.on{display:block}
+  h2{font-family:"Fraunces",Georgia,serif;color:var(--navy);font-size:25px;margin:0 0 6px}
+  h3{margin:0 0 6px;font-size:16px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+  .step b{display:block;font-size:15px;margin-bottom:4px}
+  .step .big{font-family:"Fraunces",Georgia,serif;font-size:34px;color:var(--accent);line-height:1;font-weight:800}
+  .step p{margin:0;color:var(--muted);font-size:14px}
+  .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .topic{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;display:flex;flex-direction:column;gap:6px}
+  .topic .tag{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  .topic .q{color:var(--muted);font-size:13.5px;flex:1}
+  .topic .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .script{background:#fff8ec;border-left:5px solid var(--gold);border-radius:10px;padding:14px 18px}
+  .script ol{margin:6px 0 0;padding-left:20px}
+  .script li{margin:4px 0}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+  input[type=text],input[type=url],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:9px;padding:9px 11px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(31,138,131,.15)}
+  textarea{min-height:70px;resize:vertical}
+  button.btn{font:600 14px "Inter",sans-serif;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;gap:7px;align-items:center}
+  button.btn.alt{background:var(--accent)}
+  button.btn.teal{background:var(--teal)}
+  button.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button.btn.small{padding:6px 11px;font-size:13px}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row > .grow{flex:1;min-width:220px}
+  .or{text-align:center;color:var(--muted);font-size:13px;margin:14px 0;position:relative}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#fffdf8}
+  .drop.over{border-color:var(--teal);background:#effaf8}
+  .msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;display:none}
+  .msg.ok{display:block;background:#e7f6f3;color:#13615c}
+  .msg.err{display:block;background:#fdecea;color:#9b2c1c}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ents{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+  .ent{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;font-size:14px}
+  .ent:hover{background:var(--soft)}
+  .ent input{accent-color:var(--teal)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chipx{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px}
+  .chipx i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .studio{display:grid;grid-template-columns:270px 1fr;gap:16px}
+  .ctrl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .ctrl h3{margin-top:4px}
+  .modes{display:grid;gap:8px}
+  .mode{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit}
+  .mode b{display:block;font-size:14px}
+  .mode span{font-size:12.5px;color:var(--muted)}
+  .mode.on{border-color:var(--teal);background:#effaf8}
+  .stage{position:relative;border-radius:16px;overflow:hidden;background:#0f1b2d;aspect-ratio:16/9}
+  .stage canvas{display:block;width:100%;height:100%}
+  .ov{position:absolute;pointer-events:none;color:#fff}
+  #ovTitle{left:22px;top:16px;font:800 clamp(16px,2.3vw,28px) "Fraunces",Georgia,serif;max-width:80%}
+  #ovSub{left:22px;top:calc(18px + clamp(16px,2.3vw,28px) * 1.3);font-size:clamp(11px,1.2vw,14px);opacity:.75}
+  #ovYear{right:24px;bottom:10px;font:800 clamp(34px,7vw,88px) "Fraunces",Georgia,serif;opacity:.85}
+  #ovSrc{left:22px;bottom:12px;font-size:clamp(9px,1vw,12px);opacity:.6;max-width:60%}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0c7;text-align:center;padding:20px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .rng{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:10px}
+  .rng input{flex:1;accent-color:var(--teal)}
+  .tog{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;cursor:pointer}
+  .tog input{accent-color:var(--teal);width:16px;height:16px}
+  .rec{color:var(--accent);font-weight:700;font-size:13.5px}
+  .pwrap{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+  .pform{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:20px}
+  .pform textarea{min-height:58px}
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .thumb{border:1px dashed var(--line);border-radius:10px;aspect-ratio:16/9;display:grid;place-items:center;font-size:12px;color:var(--muted);overflow:hidden;background:var(--soft);position:relative}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb button{position:absolute;top:4px;right:4px;border:none;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer}
+  /* ---------- Cartel ---------- */
+  .poster{background:#fffdf8;aspect-ratio:11/8.5;width:100%;border-radius:6px;box-shadow:0 10px 30px rgba(24,38,58,.15);padding:2.2em;display:flex;flex-direction:column;gap:1.1em;color:var(--ink);font-size:12px;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5em;border-bottom:.35em solid var(--navy);padding-bottom:.8em}
+  .ph .pk{font-size:.95em;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .ph h1{font-family:"Fraunces",Georgia,serif;font-size:2.9em;line-height:1.05;margin:.15em 0 0;color:var(--navy)}
+  .ph .au{text-align:right;font-size:1em;color:var(--muted);max-width:32%;white-space:pre-wrap}
+  .pg{flex:1;display:grid;grid-template-columns:1fr 1.9fr 1fr;gap:1.1em;min-height:0}
+  .pc{display:flex;flex-direction:column;gap:1em;min-height:0}
+  .pb{background:#fff;border:1px solid var(--line);border-radius:.9em;padding:.9em 1.05em;overflow:hidden}
+  .pb h4{margin:0 0 .35em;font-size:.82em;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+  .pb p{margin:0;white-space:pre-wrap;font-size:1.08em;line-height:1.4}
+  .pb.q{background:var(--navy);border-color:var(--navy);color:#fff}
+  .pb.q h4{color:var(--gold)}
+  .pb.q p{font-family:"Fraunces",Georgia,serif;font-size:1.45em;line-height:1.2}
+  .pb.grow{flex:1}
+  .imgs{flex:1;display:grid;gap:.8em;min-height:0}
+  .imgs.dual{grid-template-rows:1fr 1fr}
+  .imgs img{width:100%;height:100%;object-fit:contain;background:#0f1b2d;border-radius:.7em;min-height:0}
+  .imgs .ph0{border:2px dashed var(--line);border-radius:.7em;display:grid;place-items:center;color:var(--muted);font-size:1em;text-align:center;padding:1em}
+  .key{background:var(--gold);border-color:var(--gold);text-align:center}
+  .key .kv{font-family:"Fraunces",Georgia,serif;font-size:2.6em;font-weight:800;line-height:1;color:var(--navy)}
+  .key h4{color:var(--navy)}
+  .pf{font-size:.85em;color:var(--muted);display:flex;justify-content:space-between;gap:1em;border-top:1px solid var(--line);padding-top:.6em}
+  .tt{width:100%;border-collapse:collapse;font-size:14px}
+  .tt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:6px;border-bottom:2px solid var(--line)}
+  .tt td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .tt td.c{text-align:center;width:60px}
+  .tt input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0}
+  .opt span{display:inline-block;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;cursor:pointer}
+  .opt input:checked + span{background:var(--teal);border-color:var(--teal);color:#fff}
+  .ok-box{display:flex;gap:12px;align-items:center;background:#effaf8;border:1px solid #bfe5df;border-radius:12px;padding:12px 16px}
+  .ok-box input[type=checkbox]{accent-color:var(--teal);width:20px;height:20px}
+  .lead-in{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+  @media (max-width:900px){.studio,.pwrap,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.pform{position:static;max-height:none}}
+  #tiles{display:none}
+  .tile{position:relative;width:calc(11in - 8mm);height:calc(8.5in - 8mm);break-after:page;overflow:hidden}
+  .tile:last-child{break-after:auto}
+  .tile .clip{position:absolute;left:6mm;top:6mm;right:6mm;bottom:6mm;overflow:hidden}
+  .tile .clip .poster{position:absolute;box-shadow:none;border-radius:0;aspect-ratio:auto}
+  .tile .lbl{position:absolute;left:6mm;bottom:.6mm;font:600 7pt Inter,Arial,sans-serif;color:#999}
+  .tile .mk{position:absolute;width:6mm;height:6mm;border-color:#bbb;border-style:solid;border-width:0}
+  @media print{
+    body.print-tiles main, body.print-tiles .top{display:none!important}
+    body.print-tiles #tiles{display:block}
+    body{background:#fff}
+    body:not(.print-team) .top, body:not(.print-team) .pform, body:not(.print-team) #t4 > h2, body:not(.print-team) #t4 > .sub, body:not(.print-team) .panel:not(#t4){display:none!important}
+    body:not(.print-team) #t4{display:block!important}
+    main{padding:0;max-width:none}
+    body:not(.print-team) .pwrap{display:block}
+    #poster{width:100%;height:var(--ph,7.8in);aspect-ratio:auto;box-shadow:none;border-radius:0;font-size:var(--pfs,10pt)!important;break-inside:avoid}
+    body.print-team .top, body.print-team .panel:not(#t0), body.print-team .noprint{display:none!important}
+    body.print-team #t0{display:block!important;font-size:12px}
+    body.print-team .card{break-inside:avoid;padding:12px 14px;margin-bottom:10px}
+    body.print-team ::placeholder{color:transparent}
+    body.print-team input:not([type=checkbox]), body.print-team textarea, body.print-team select{background:none!important;border:none!important;border-bottom:1px solid #bbb!important;border-radius:0!important;padding:3px 2px!important;-webkit-appearance:none;appearance:none}
+    body.print-team .opt input:not(:checked) + span{display:none}
+  }
+</style>
+<style id="pageSize">@page{size:11in 8.5in;margin:8mm}</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="kicker">Feria de Ciencias · Investigación con datos reales</div>
+  <h1>Datos del mundo en 3D</h1>
+  <p>Investiga un tema en Our World in Data, convierte los datos en gráficas 3D animadas y arma tu cartel para exponer.</p>
+  <nav>
+    <button class="on" data-tab="0"><span class="n">0</span>Equipo</button>
+    <button data-tab="1"><span class="n">1</span>Investiga</button>
+    <button data-tab="2"><span class="n">2</span>Carga tus datos</button>
+    <button data-tab="3"><span class="n">3</span>Gráfica 3D</button>
+    <button data-tab="4"><span class="n">4</span>Cartel</button>
+  </nav>
+</div></div>
+
+<main>
+<!-- ============ 0. EQUIPO ============ -->
+<section class="panel on" id="t0">
+  <h2>Plan del equipo</h2>
+  <p class="sub noprint">Antes de tocar los datos, organícense. Lo que escriban aquí pasa solo al cartel.</p>
+
+  <div class="card">
+    <h3>1 · ¿Quiénes somos?</h3>
+    <div class="row">
+      <div class="grow"><label for="tm-nombre">Nombre del equipo</label><input type="text" id="tm-nombre" data-t="nombre" placeholder="Ej. Los Exploradores de Datos"></div>
+      <div class="grow"><label for="tm-grupo">Escuela y grupo</label><input type="text" id="tm-grupo" data-t="grupo"></div>
+    </div>
+    <p class="lead-in" style="margin-top:12px">Cada integrante tiene un rol. Si son menos de 5, combinen roles.</p>
+    <table class="tt"><thead><tr><th style="width:55%">Integrante</th><th>Rol</th></tr></thead><tbody id="tm-members"></tbody></table>
+    <details class="noprint" style="margin-top:10px;font-size:13.5px;color:var(--muted)"><summary style="cursor:pointer;font-weight:600">¿Qué hace cada rol?</summary>
+      <ul style="margin:6px 0 0;padding-left:20px">
+        <li><b>Coordinador(a):</b> cuida los tiempos y que se cumplan las tareas.</li>
+        <li><b>Investigador(a) de datos:</b> busca la gráfica en OWID, revisa la fuente y carga los datos.</li>
+        <li><b>Diseñador(a) de gráficas:</b> crea las gráficas 3D y graba el video.</li>
+        <li><b>Diseñador(a) del cartel:</b> redacta y arma el cartel.</li>
+        <li><b>Expositor(a):</b> prepara el guion y ensaya la presentación.</li>
+      </ul></details>
+  </div>
+
+  <div class="card">
+    <h3>2 · ¿Qué vamos a investigar?</h3>
+    <label for="tm-tema">Tema</label>
+    <select id="tm-tema" data-t="tema"></select>
+    <div id="tm-otro-w" style="display:none"><label for="tm-otro">¿Cuál? (pega el enlace de la gráfica de OWID si ya la encontraron)</label><input type="text" id="tm-otro" data-t="otro"></div>
+    <label for="tm-paises">Países o regiones que vamos a comparar</label><input type="text" id="tm-paises" data-t="paises" placeholder="Ej. México, Brasil, Chile y el mundo">
+    <label for="tm-pregunta">Pregunta de investigación</label><textarea id="tm-pregunta" data-t="pregunta"></textarea>
+    <label for="tm-hipotesis">Hipótesis (lo que creemos que vamos a encontrar y por qué)</label><textarea id="tm-hipotesis" data-t="hipotesis"></textarea>
+    <label for="tm-porque">¿Por qué nos interesa este tema?</label><textarea id="tm-porque" data-t="porque" style="min-height:56px"></textarea>
+  </div>
+
+  <div class="card">
+    <h3>3 · ¿Cómo lo vamos a presentar?</h3>
+    <label>Gráficas 3D que vamos a usar</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" data-t="g_race"><span>⏱ Carrera en el tiempo</span></label>
+      <label class="opt"><input type="checkbox" data-t="g_grow"><span>▦ Ciudad de barras</span></label>
+      <label class="opt"><input type="checkbox" data-t="g_ribbon"><span>〰 Líneas en 3D</span></label>
+    </div>
+    <label>Materiales para la feria</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" data-t="m_cartel"><span>Cartel impreso</span></label>
+      <label class="opt"><input type="checkbox" data-t="m_video"><span>Video en computadora</span></label>
+      <label class="opt"><input type="checkbox" data-t="m_vivo"><span>Gráfica 3D en vivo (girarla frente al público)</span></label>
+      <label class="opt"><input type="checkbox" data-t="m_extra"><span>Material extra (maqueta, objeto, demostración)</span></label>
+    </div>
+    <label for="tm-extra">Idea extra para llamar la atención (opcional)</label><input type="text" id="tm-extra" data-t="extra" placeholder="Ej. una trivia para el público con el dato clave">
+    <label style="margin-top:14px">¿Quién dice qué en la exposición?</label>
+    <table class="tt"><thead><tr><th>Parte</th><th style="width:40%">Quién la dice</th></tr></thead><tbody id="tm-guion"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h3>4 · Tareas</h3>
+    <table class="tt"><thead><tr><th>Tarea</th><th style="width:26%">Responsable</th><th style="width:17%">Fecha</th><th class="c">Lista</th></tr></thead><tbody id="tm-tasks"></tbody></table>
+    <div class="bar noprint"><button class="btn ghost small" id="tm-addTask">+ Agregar tarea</button></div>
+  </div>
+
+  <div class="card">
+    <h3>5 · Visto bueno del profesor</h3>
+    <div class="ok-box"><input type="checkbox" id="tm-ok" data-t="ok"><label for="tm-ok" style="margin:0;font-weight:600">El profesor revisó nuestro tema y nuestra pregunta. Podemos empezar.</label></div>
+    <label for="tm-coment">Comentarios del profesor</label><textarea id="tm-coment" data-t="coment" style="min-height:56px"></textarea>
+  </div>
+
+  <div class="bar noprint" style="justify-content:flex-end">
+    <button class="btn ghost" id="tm-print">🖨 Imprimir plan</button>
+    <button class="btn ghost small" id="tm-clear">Borrar plan</button>
+    <button class="btn alt" id="tm-next">Siguiente: investigar →</button>
+  </div>
+</section>
+
+<!-- ============ 1. INVESTIGA ============ -->
+<section class="panel" id="t1">
+  <h2>Tu proyecto en 6 pasos</h2>
+  <p class="sub">Trabaja en orden. Cada paso te lleva al siguiente.</p>
+  <div class="steps">
+    <div class="step"><div class="big">1</div><b>Elige un tema</b><p>Algo que te interese y que se pueda medir con números: salud, ambiente, tecnología…</p></div>
+    <div class="step"><div class="big">2</div><b>Haz una pregunta</b><p>Compara países o años. Ej. “¿Cómo cambió el uso de internet en México comparado con Brasil?”</p></div>
+    <div class="step"><div class="big">3</div><b>Escribe tu hipótesis</b><p>¿Qué crees que vas a encontrar y por qué? Escríbela <i>antes</i> de ver los datos.</p></div>
+    <div class="step"><div class="big">4</div><b>Encuentra la gráfica</b><p>Busca tu tema en <a href="https://ourworldindata.org" target="_blank" rel="noopener">ourworldindata.org</a>, abre la gráfica y copia su enlace.</p></div>
+    <div class="step"><div class="big">5</div><b>Crea tus gráficas 3D</b><p>Pega el enlace en la pestaña 2, elige países y años, y graba un video para exponer.</p></div>
+    <div class="step"><div class="big">6</div><b>Arma tu cartel</b><p>Llena la pestaña 4, agrega tus gráficas, imprímelo y practica tu exposición.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>¿No sabes qué tema elegir? Empieza con uno de estos</h3>
+    <p class="sub" style="margin-bottom:12px">Toca <b>Usar este tema</b> para cargar sus datos directamente, o <b>Ver en OWID</b> para explorarlo primero.</p>
+    <div class="topics" id="topics"></div>
+  </div>
+
+  <div class="card">
+    <h3>Cómo buscar tu propio tema en Our World in Data</h3>
+    <ol style="margin:6px 0 0;padding-left:20px">
+      <li>Entra a <a href="https://ourworldindata.org" target="_blank" rel="noopener">ourworldindata.org</a> y usa la lupa para buscar en inglés (ej. <i>internet</i>, <i>obesity</i>, <i>electricity</i>, <i>schooling</i>).</li>
+      <li>Abre un resultado que sea una <b>gráfica</b>. Su dirección se ve así: <code>ourworldindata.org/grapher/…</code></li>
+      <li>Revisa la pestaña <b>Sources</b>: ahí dice quién recolectó los datos y en qué unidad están.</li>
+      <li>Copia la dirección de la barra del navegador y pégala en la pestaña <b>2. Carga tus datos</b>.</li>
+    </ol>
+  </div>
+
+  <div class="script">
+    <h3>Guion para exponer (1 minuto)</h3>
+    <ol>
+      <li><b>Nuestra pregunta fue…</b> (léela del cartel)</li>
+      <li><b>Pensábamos que…</b> (tu hipótesis)</li>
+      <li><b>Usamos datos de…</b> Our World in Data y la fuente original.</li>
+      <li><b>Miren esta gráfica:</b> (muestra el video) señala qué país subió o bajó más.</li>
+      <li><b>El dato más importante es…</b> (tu dato clave con número)</li>
+      <li><b>Concluimos que…</b> y <b>ahora nos gustaría investigar…</b></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 2. DATOS ============ -->
+<section class="panel" id="t2">
+  <h2>Carga tus datos</h2>
+  <p class="sub">Pega el enlace de la gráfica de Our World in Data. Si no funciona en tu red, descarga el archivo y súbelo.</p>
+  <div class="card">
+    <div class="row">
+      <div class="grow"><label for="link">Enlace de la gráfica</label><input type="url" id="link" placeholder="https://ourworldindata.org/grapher/life-expectancy"></div>
+      <button class="btn" id="loadLink">Cargar datos</button>
+    </div>
+    <div class="or">— o —</div>
+    <div class="drop" id="drop">
+      <b>Sube el archivo descargado</b><br>
+      <span style="font-size:13px">En la gráfica toca <b>Download</b> → descarga los datos (archivo .zip o .csv) y arrástralo aquí o haz clic.</span>
+      <input type="file" id="file" accept=".csv,.zip,text/csv,application/zip" hidden>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card" id="pick" style="display:none">
+    <div class="two">
+      <div>
+        <label for="col">Dato a graficar</label>
+        <select id="col"></select>
+        <label for="ttl">Título de tu gráfica (puedes traducirlo)</label>
+        <input type="text" id="ttl">
+        <label for="unit">Unidad</label>
+        <input type="text" id="unit" placeholder="Ej. años, % de la población, toneladas por persona">
+        <div class="row">
+          <div class="grow"><label for="y0">Desde</label><select id="y0"></select></div>
+          <div class="grow"><label for="y1">Hasta</label><select id="y1"></select></div>
+        </div>
+      </div>
+      <div>
+        <label for="search">Países o regiones (máximo 8)</label>
+        <input type="text" id="search" placeholder="Buscar… (los nombres están en inglés: Mexico, Brazil, World)">
+        <div class="ents" id="ents" style="margin-top:8px"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div class="bar" style="justify-content:flex-end"><button class="btn alt" id="go">Crear gráfica 3D →</button></div>
+  </div>
+</section>
+
+<!-- ============ 3. GRÁFICA ============ -->
+<section class="panel" id="t3">
+  <h2>Tu gráfica 3D</h2>
+  <p class="sub">Arrastra para girar, usa la rueda para acercar. Graba un video para tu exposición y manda imágenes a tu cartel.</p>
+  <div class="studio">
+    <div class="ctrl">
+      <h3>Tipo de gráfica</h3>
+      <div class="modes">
+        <button class="mode on" data-mode="race"><b>⏱ Carrera en el tiempo</b><span>Las barras cambian año por año.</span></button>
+        <button class="mode" data-mode="grow"><b>▦ Ciudad de barras</b><span>Países × años en una cuadrícula.</span></button>
+        <button class="mode" data-mode="ribbon"><b>〰 Líneas en 3D</b><span>La tendencia de cada país se dibuja.</span></button>
+      </div>
+      <h3 style="margin-top:16px">Ajustes</h3>
+      <div class="rng">Velocidad <input type="range" id="speed" min="0.3" max="2.5" step="0.1" value="1"></div>
+      <label class="tog"><input type="checkbox" id="rotate" checked> Girar la cámara</label>
+      <label class="tog"><input type="checkbox" id="dark" checked> Fondo oscuro</label>
+      <label class="tog"><input type="checkbox" id="vals" checked> Mostrar valores</label>
+    </div>
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="ov" id="ovTitle"></div>
+        <div class="ov" id="ovSub"></div>
+        <div class="ov" id="ovYear"></div>
+        <div class="ov" id="ovSrc"></div>
+        <div class="empty" id="empty">Primero carga tus datos en la pestaña 2.</div>
+      </div>
+      <div class="bar">
+        <button class="btn" id="play">↻ Repetir animación</button>
+        <button class="btn alt" id="recBtn">● Grabar video</button>
+        <button class="btn ghost" id="png">Descargar imagen</button>
+        <button class="btn teal" id="toP1">Enviar al cartel (imagen 1)</button>
+        <button class="btn teal" id="toP2">Enviar al cartel (imagen 2)</button>
+        <span class="rec" id="recMsg"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. CARTEL ============ -->
+<section class="panel" id="t4">
+  <h2>Tu cartel</h2>
+  <p class="sub">Escribe a la izquierda y mira el cartel a la derecha. Usa frases cortas: el cartel se lee de lejos.</p>
+  <div class="pwrap">
+    <div class="pform" id="pform">
+      <label>Título del proyecto</label><input type="text" data-p="titulo" placeholder="Ej. ¿Quién se conecta más?">
+      <label>Integrantes</label><textarea data-p="autores" style="min-height:48px" placeholder="Un nombre por línea"></textarea>
+      <label>Escuela y grupo</label><input type="text" data-p="escuela">
+      <label>Pregunta de investigación</label><textarea data-p="pregunta"></textarea>
+      <label>Hipótesis</label><textarea data-p="hipotesis"></textarea>
+      <label>¿Qué hicimos? (método)</label><textarea data-p="metodo" placeholder="Ej. Comparamos 4 países entre 2000 y 2023 con datos de Our World in Data."></textarea>
+      <label>Resultados</label><textarea data-p="resultados" placeholder="Describe lo que muestran tus gráficas, con números."></textarea>
+      <label>Dato clave (número grande)</label><input type="text" data-p="clave" placeholder="Ej. +78 %">
+      <label>¿Qué significa ese dato?</label><input type="text" data-p="claveTxt" placeholder="Ej. creció el uso de internet en México">
+      <label>Conclusión</label><textarea data-p="conclusion"></textarea>
+      <label>¿Qué nos gustaría investigar después?</label><textarea data-p="despues"></textarea>
+      <label>Fuente</label><textarea data-p="fuente" style="min-height:48px"></textarea>
+      <label>Gráficas del cartel</label>
+      <div class="thumbs"><div class="thumb" id="th1">Imagen 1</div><div class="thumb" id="th2">Imagen 2</div></div>
+      <label for="psize">Tamaño de impresión</label>
+      <select id="psize">
+        <option value="letter">Carta horizontal (28 × 22 cm)</option>
+        <option value="tabloid">Doble carta horizontal (43 × 28 cm)</option>
+        <option value="tile2">Mosaico 2 × 2 hojas carta (≈ 56 × 43 cm)</option>
+        <option value="tile3">Mosaico 3 × 3 hojas carta (≈ 84 × 65 cm)</option>
+        <option value="big">Cartel grande 90 × 60 cm (PDF para imprenta)</option>
+      </select>
+      <p id="psizeHint" style="font-size:12.5px;color:var(--muted);margin:6px 0 0"></p>
+      <div class="bar"><button class="btn alt" id="print">🖨 Imprimir cartel</button><button class="btn ghost small" id="clearP">Borrar cartel</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Al imprimir activa <b>Gráficos de fondo</b>, márgenes <b>Predeterminados</b> y escala al <b>100 %</b>.</p>
+    </div>
+    <div>
+      <div class="poster" id="poster">
+        <div class="ph">
+          <div><div class="pk" id="pp-escuela">Feria de Ciencias</div><h1 id="pp-titulo">Título del proyecto</h1></div>
+          <div class="au" id="pp-autores">Integrantes</div>
+        </div>
+        <div class="pg">
+          <div class="pc">
+            <div class="pb q"><h4>Pregunta</h4><p id="pp-pregunta">…</p></div>
+            <div class="pb"><h4>Hipótesis</h4><p id="pp-hipotesis">…</p></div>
+            <div class="pb grow"><h4>¿Qué hicimos?</h4><p id="pp-metodo">…</p></div>
+          </div>
+          <div class="pc">
+            <div class="imgs" id="pp-imgs"><div class="ph0">Tus gráficas aparecerán aquí.<br>Envíalas desde la pestaña 3.</div></div>
+            <div class="pb"><h4>Resultados</h4><p id="pp-resultados">…</p></div>
+          </div>
+          <div class="pc">
+            <div class="pb key"><h4>Dato clave</h4><div class="kv" id="pp-clave">—</div><p id="pp-claveTxt" style="margin-top:.3em"></p></div>
+            <div class="pb grow"><h4>Conclusión</h4><p id="pp-conclusion">…</p></div>
+            <div class="pb"><h4>Lo que sigue</h4><p id="pp-despues">…</p></div>
+          </div>
+        </div>
+        <div class="pf"><span id="pp-fuente">Fuente: Our World in Data (ourworldindata.org)</span><span>Gráficas elaboradas por los alumnos</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="tiles"></div>
+
+<script>
+/* ================= utilidades ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+const PALETTE = ['#f2b33d','#e0603f','#2bb3a8','#6f8cff','#d96bc2','#8fd14f','#ff9f6b','#5fd0ff'];
+function fmt(v){
+  if (v == null || isNaN(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 1e9) return (v/1e9).toLocaleString('es-MX',{maximumFractionDigits:1}) + ' mil M';
+  if (a >= 1e6) return (v/1e6).toLocaleString('es-MX',{maximumFractionDigits:1}) + ' M';
+  if (a >= 1000) return Math.round(v).toLocaleString('es-MX');
+  if (a >= 10) return v.toLocaleString('es-MX',{maximumFractionDigits:1});
+  return v.toLocaleString('es-MX',{maximumFractionDigits:2});
+}
+function niceMax(v){
+  if (v <= 0) return 1;
+  const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+}
+
+/* ================= pestañas ================= */
+function showTab(n){
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab == n));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id == 't' + n));
+  if (n == 3) { resize(); }
+  if (n == 4) { fitPoster(); }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+$$('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ================= temas sugeridos ================= */
+const TOPICS = [
+  {tag:'Salud', t:'Esperanza de vida', slug:'life-expectancy', q:'¿Cuántos años más vive hoy una persona en México que hace 50 años? ¿Y en otros países?'},
+  {tag:'Medio ambiente', t:'Emisiones de CO₂ por persona', slug:'co-emissions-per-capita', q:'¿Qué países contaminan más por persona? ¿México está arriba o abajo del promedio mundial?'},
+  {tag:'Tecnología', t:'Población que usa internet', slug:'share-of-individuals-using-the-internet', q:'¿Qué tan rápido se conectó México a internet comparado con otros países?'},
+  {tag:'Salud', t:'Mortalidad infantil', slug:'child-mortality', q:'¿Cuánto ha bajado la mortalidad infantil desde 1950 en distintas regiones del mundo?'}
+];
+$('#topics').innerHTML = TOPICS.map((o,i) => `
+  <div class="topic"><span class="tag">${o.tag}</span><b>${o.t}</b><span class="q">${o.q}</span>
+  <div class="acts"><button class="btn small" data-use="${i}">Usar este tema</button>
+  <a class="btn ghost small" style="text-decoration:none" href="https://ourworldindata.org/grapher/${o.slug}" target="_blank" rel="noopener">Ver en OWID ↗</a></div></div>`).join('');
+$$('[data-use]').forEach(b => b.onclick = () => {
+  $('#link').value = 'https://ourworldindata.org/grapher/' + TOPICS[b.dataset.use].slug;
+  showTab(2); loadFromLink();
+});
+
+/* ================= carga de datos ================= */
+const D = { header:[], rows:[], cols:[], eIdx:0, yIdx:0, meta:null, slug:'', byEnt:new Map(), years:[], sel:[] };
+
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ row.push(f); f = ''; }
+    else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.length > 1);
+}
+function say(text, ok){ const m = $('#msg'); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.innerHTML = text; }
+
+async function loadFromLink(){
+  const link = $('#link').value.trim();
+  const m = link.match(/ourworldindata\.org\/grapher\/([a-z0-9\-]+)/i);
+  if (!m){ say('Ese enlace no parece una gráfica de Our World in Data. Debe contener <b>/grapher/</b>.'); return; }
+  D.slug = m[1];
+  say('Cargando datos…', true);
+  try{
+    const r = await fetch(`https://ourworldindata.org/grapher/${D.slug}.csv?v=1&csvType=full&useColumnShortNames=false`);
+    if (!r.ok) throw new Error(r.status);
+    const text = await r.text();
+    let meta = null;
+    try{ const mr = await fetch(`https://ourworldindata.org/grapher/${D.slug}.metadata.json?v=1&csvType=full&useColumnShortNames=false`); if (mr.ok) meta = await mr.json(); }catch(e){}
+    ingest(text, meta);
+  }catch(e){
+    say('No se pudo descargar desde aquí (puede ser la red de la escuela). Abre la gráfica, toca <b>Download</b>, descarga los datos y súbelos en el recuadro.');
+  }
+}
+$('#loadLink').onclick = loadFromLink;
+$('#link').addEventListener('keydown', e => { if (e.key === 'Enter') loadFromLink(); });
+
+async function loadFile(file){
+  try{
+    let text = null, meta = null;
+    if (/\.zip$/i.test(file.name)){
+      const zip = await JSZip.loadAsync(file);
+      const names = Object.keys(zip.files);
+      const csv = names.find(n => /\.csv$/i.test(n));
+      const js = names.find(n => /metadata\.json$/i.test(n));
+      if (!csv) throw new Error('sin csv');
+      text = await zip.files[csv].async('string');
+      if (js){ try{ meta = JSON.parse(await zip.files[js].async('string')); }catch(e){} }
+    } else text = await file.text();
+    D.slug = '';
+    ingest(text, meta);
+  }catch(e){ say('No pude leer ese archivo. Sube el .zip o el .csv que descargaste de Our World in Data.'); }
+}
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => e.target.files[0] && loadFile(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && loadFile(e.dataTransfer.files[0]); };
+
+function ingest(text, meta){
+  const rows = parseCSV(text);
+  if (rows.length < 2){ say('El archivo está vacío.'); return; }
+  const h = rows[0].map(s => s.trim());
+  const eIdx = h.findIndex(x => /^(entity|country)$/i.test(x));
+  const yIdx = h.findIndex(x => /^(year|day|date)$/i.test(x));
+  if (eIdx < 0 || yIdx < 0){ say('Este archivo no tiene columnas de país y año. ¿Es de Our World in Data?'); return; }
+  const skip = new Set([eIdx, yIdx, h.findIndex(x => /^code$/i.test(x))]);
+  const body = rows.slice(1);
+  const cols = [];
+  h.forEach((name, i) => {
+    if (skip.has(i)) return;
+    let n = 0, num = 0;
+    for (const r of body){ if (r[i] !== undefined && r[i] !== ''){ n++; if (!isNaN(+r[i])) num++; } if (n > 300) break; }
+    if (n && num / n > 0.9) cols.push({name, i});
+  });
+  if (!cols.length){ say('No encontré columnas con números en este archivo.'); return; }
+  Object.assign(D, {header:h, rows:body, cols, eIdx, yIdx, meta});
+  $('#col').innerHTML = cols.map((c,k) => `<option value="${k}">${c.name}</option>`).join('');
+  $('#col').onchange = () => buildColumn(true);
+  buildColumn(true);
+  $('#pick').style.display = 'block';
+  say(`¡Listo! Se cargaron <b>${body.length.toLocaleString('es-MX')}</b> filas. Ahora elige países y años.`, true);
+}
+
+function colMeta(name){
+  const m = D.meta; if (!m) return {};
+  const c = (m.columns && (m.columns[name] || Object.values(m.columns)[0])) || {};
+  return { title: c.titleShort || (m.chart && m.chart.title), unit: c.unit || c.shortUnit || '', cite: c.citationShort || (m.chart && m.chart.citation) || '' };
+}
+
+function buildColumn(reset){
+  const c = D.cols[+$('#col').value];
+  const byEnt = new Map(); const ys = new Set();
+  for (const r of D.rows){
+    const v = r[c.i]; if (v === undefined || v === '') continue;
+    let y = r[D.yIdx]; y = /^\d{4}-/.test(y) ? +y.slice(0,4) : +y;
+    if (isNaN(y)) continue;
+    const e = r[D.eIdx];
+    if (!byEnt.has(e)) byEnt.set(e, new Map());
+    byEnt.get(e).set(y, +v); ys.add(y);
+  }
+  D.byEnt = byEnt; D.years = [...ys].sort((a,b) => a-b);
+  const cm = colMeta(c.name);
+  $('#ttl').value = cm.title || c.name;
+  $('#unit').value = cm.unit || '';
+  D.cite = cm.cite;
+  const opts = D.years.map(y => `<option>${y}</option>`).join('');
+  $('#y0').innerHTML = opts; $('#y1').innerHTML = opts;
+  const last = D.years[D.years.length-1];
+  const first = D.years.find(y => y >= Math.max(D.years[0], last - 40)) ?? D.years[0];
+  $('#y0').value = first; $('#y1').value = last;
+  if (reset){
+    const pref = ['Mexico','World','United States','Brazil','Chile'];
+    D.sel = pref.filter(p => byEnt.has(p)).slice(0,4);
+    if (!D.sel.length) D.sel = [...byEnt.keys()].slice(0,3);
+  } else D.sel = D.sel.filter(e => byEnt.has(e));
+  renderEnts();
+}
+function renderEnts(){
+  const q = $('#search').value.trim().toLowerCase();
+  const names = [...D.byEnt.keys()].sort().filter(n => !q || n.toLowerCase().includes(q));
+  $('#ents').innerHTML = names.slice(0,400).map(n =>
+    `<label class="ent"><input type="checkbox" value="${n.replace(/"/g,'&quot;')}" ${D.sel.includes(n)?'checked':''}> ${n}</label>`).join('') || '<div style="padding:8px;color:#888">Sin resultados</div>';
+  $$('#ents input').forEach(cb => cb.onchange = () => {
+    if (cb.checked){ if (D.sel.length >= 8){ cb.checked = false; alert('Máximo 8 países para que la gráfica se lea bien.'); return; } D.sel.push(cb.value); }
+    else D.sel = D.sel.filter(x => x !== cb.value);
+    renderChips();
+  });
+  renderChips();
+}
+function renderChips(){
+  $('#chips').innerHTML = D.sel.map((n,i) => `<span class="chipx"><i style="background:${PALETTE[i]}"></i>${n}</span>`).join('');
+}
+$('#search').oninput = renderEnts;
+
+$('#go').onclick = () => {
+  if (!D.sel.length){ alert('Elige al menos un país.'); return; }
+  let y0 = +$('#y0').value, y1 = +$('#y1').value;
+  if (y1 < y0) [y0, y1] = [y1, y0];
+  if (y1 === y0){ alert('Elige un rango de al menos dos años.'); return; }
+  const missing = D.sel.filter(e => ![...D.byEnt.get(e).keys()].some(y => y >= y0 && y <= y1));
+  if (missing.length){ alert('No hay datos en esos años para: ' + missing.join(', ') + '. Cambia el rango o quítalos.'); return; }
+  C.y0 = y0; C.y1 = y1; C.ents = [...D.sel];
+  C.title = $('#ttl').value.trim(); C.unit = $('#unit').value.trim();
+  C.src = 'Fuente: Our World in Data' + (D.cite ? ' · ' + D.cite : '') + (D.slug ? ' · ourworldindata.org/grapher/' + D.slug : '');
+  const pf = $('[data-p=fuente]');
+  if (!pf.value.trim()){ pf.value = C.src.replace(/^Fuente: /,''); syncPoster(); }
+  showTab(3); buildScene();
+};
+
+/* ================= escena 3D ================= */
+const C = { mode:'race', y0:0, y1:0, ents:[], title:'', unit:'', src:'', t:0, dur:6, update:null, done:0 };
+const cv = $('#cv');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 16/9, 0.1, 500);
+const controls = new THREE.OrbitControls(camera, cv);
+controls.enableDamping = true; controls.autoRotateSpeed = 0.7;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.85); sun.position.set(8, 20, 12); scene.add(sun);
+let root = null;
+
+function theme(){ return $('#dark').checked
+  ? {bg:0x0f1b2d, css:'#0f1b2d', text:'#ffffff', dim:'#8ea3bf', grid:0x2a3b55, floor:0x15243a}
+  : {bg:0xf7f3ea, css:'#f7f3ea', text:'#18263a', dim:'#5f6c7d', grid:0xd6cfbf, floor:0xebe4d6}; }
+
+function resize(){
+  const w = $('#stage').clientWidth, h = Math.round(w * 9 / 16);
+  if (!w) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', () => { resize(); fitPoster(); });
+
+function drawLabel(s){
+  const {text, color, bg} = s.userData, c = s.userData.canvas, ctx = c.getContext('2d'), fs = 64;
+  ctx.font = `700 ${fs}px Inter, Arial, sans-serif`;
+  const w = Math.ceil(ctx.measureText(text).width) + 36;
+  c.width = w; c.height = fs + 30;
+  ctx.font = `700 ${fs}px Inter, Arial, sans-serif`;
+  if (bg){ ctx.fillStyle = bg; const r = 22; ctx.beginPath(); ctx.moveTo(r,0); ctx.arcTo(w,0,w,c.height,r); ctx.arcTo(w,c.height,0,c.height,r); ctx.arcTo(0,c.height,0,0,r); ctx.arcTo(0,0,w,0,r); ctx.fill(); }
+  ctx.fillStyle = color; ctx.textBaseline = 'middle'; ctx.fillText(text, 18, c.height/2 + 3);
+  if (s.material.map) s.material.map.dispose();
+  s.material.map = new THREE.CanvasTexture(c); s.material.map.minFilter = THREE.LinearFilter; s.material.needsUpdate = true;
+  s.scale.set(s.userData.size * c.width / c.height, s.userData.size, 1);
+}
+function label(text, size, color, bg, center = [0.5, 0.5]){
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({transparent:true, depthWrite:false}));
+  s.userData = {canvas:document.createElement('canvas'), text, size, color, bg};
+  s.center.set(center[0], center[1]); s.renderOrder = 10;
+  drawLabel(s); return s;
+}
+function setText(s, text){ if (s.userData.text !== text){ s.userData.text = text; drawLabel(s); } }
+
+function valueAt(ent, y){
+  const m = D.byEnt.get(ent); if (!m) return null;
+  if (m.has(y)) return m.get(y);
+  const ys = [...m.keys()].sort((a,b) => a-b);
+  let lo = null, hi = null;
+  for (const k of ys){ if (k <= y) lo = k; if (k >= y && hi === null) hi = k; }
+  if (lo === null || hi === null) return null;
+  if (lo === hi) return m.get(lo);
+  return m.get(lo) + (m.get(hi) - m.get(lo)) * (y - lo) / (hi - lo);
+}
+function rangeMax(){
+  let mx = 0;
+  for (const e of C.ents) for (const [y,v] of D.byEnt.get(e)) if (y >= C.y0 && y <= C.y1 && v > mx) mx = v;
+  return niceMax(mx);
+}
+const ease = p => p < 0.5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+
+function axis(g, th, x, z, width, depth, H, top){
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(width, 0.15, depth), new THREE.MeshStandardMaterial({color:th.floor}));
+  floor.position.set(0, -0.08, z + depth/2 - 0.5); g.add(floor);
+  const mat = new THREE.LineBasicMaterial({color:th.grid});
+  for (let k = 0; k <= 4; k++){
+    const y = H * k / 4;
+    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x + width, y, z)]);
+    g.add(new THREE.Line(geo, mat));
+    const l = label(fmt(top * k / 4), 0.55, th.dim, null, [1, 0.5]); l.position.set(x - 0.2, y, z); g.add(l);
+  }
+  if (C.unit){ const u = label(C.unit, 0.5, th.dim, null, [1, 0]); u.position.set(x - 0.2, H + 0.6, z); g.add(u); }
+}
+
+function buildScene(){
+  if (!C.ents.length) return;
+  $('#empty').style.display = 'none';
+  if (root){ scene.remove(root); root.traverse(o => { o.geometry && o.geometry.dispose(); if (o.material){ o.material.map && o.material.map.dispose(); o.material.dispose(); } }); }
+  root = new THREE.Group(); scene.add(root);
+  const th = theme(); renderer.setClearColor(th.bg);
+  $('#stage').style.background = th.css;
+  $$('.ov').forEach(o => o.style.color = th.text);
+  $('#ovTitle').textContent = C.title; $('#ovSub').textContent = C.unit;
+  $('#ovSrc').textContent = C.src; $('#ovYear').textContent = '';
+  const H = 8, top = rangeMax(), k = H / top, n = C.ents.length, showV = $('#vals').checked;
+  C.t = 0; C.done = 0;
+
+  if (C.mode === 'race'){
+    const sp = 2.4, W = n * sp + 1.5, x0 = -W/2;
+    axis(root, th, x0, -1.4, W, 3.4, H, top);
+    const bars = C.ents.map((e,i) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 1.5), new THREE.MeshStandardMaterial({color:PALETTE[i], roughness:.45, metalness:.1}));
+      m.position.x = (i - (n-1)/2) * sp; m.scale.y = 0.001; root.add(m);
+      const nm = label(e, 0.5, th.text, null, [0.5, 1]); nm.position.set(m.position.x, -0.25, 1.4); root.add(nm);
+      const vl = label('', 0.6, '#18263a', PALETTE[i], [0.5, 0]); vl.visible = showV; root.add(vl);
+      return {m, vl, e};
+    });
+    C.dur = Math.min(22, Math.max(6, (C.y1 - C.y0) * 0.4));
+    C.update = p => {
+      const yf = C.y0 + (C.y1 - C.y0) * p;
+      $('#ovYear').textContent = Math.round(yf);
+      bars.forEach(b => {
+        const v = valueAt(b.e, yf), h = v == null ? 0.001 : Math.max(0.001, v * k);
+        b.m.scale.y = h; b.m.position.y = h / 2;
+        b.vl.position.set(b.m.position.x, h + 0.25, 0);
+        setText(b.vl, v == null ? 's/d' : fmt(v));
+      });
+    };
+    camera.position.set(0, 9, 11 + n * 1.6); controls.target.set(0, 3.5, 0);
+  }
+
+  if (C.mode === 'grow'){
+    const span = C.y1 - C.y0, cnt = Math.min(6, span + 1);
+    const yrs = [...new Set(Array.from({length:cnt}, (_,j) => Math.round(C.y0 + span * j / (cnt - 1))))];
+    const sp = 2.2, W = n * sp + 1.5, Dp = yrs.length * sp + 1, x0 = -W/2, z0 = -Dp/2;
+    axis(root, th, x0, z0, W, Dp, H, top);
+    const bars = [];
+    C.ents.forEach((e,i) => {
+      const x = (i - (n-1)/2) * sp;
+      const nm = label(e, 0.5, th.text, null, [0.5, 1]); nm.position.set(x, -0.25, z0 + Dp + 0.2); root.add(nm);
+      yrs.forEach((y,j) => {
+        const v = valueAt(e, y), z = z0 + 0.5 + sp/2 + j * sp;
+        const col = new THREE.Color(PALETTE[i]).lerp(new THREE.Color(th.bg), 0.45 * (1 - j / Math.max(1, yrs.length - 1)));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1, 1.3), new THREE.MeshStandardMaterial({color:col, roughness:.45}));
+        m.position.set(x, 0, z); m.scale.y = 0.001; root.add(m);
+        let vl = null;
+        if (j === yrs.length - 1 && v != null){ vl = label(fmt(v), 0.5, '#18263a', PALETTE[i], [0.5, 0]); vl.visible = false; root.add(vl); }
+        bars.push({m, v, delay:(i + j) * 0.06, vl});
+      });
+    });
+    yrs.forEach((y,j) => { const l = label(String(y), 0.55, th.dim, null, [0, 0.5]); l.position.set(-x0 + 0.3, 0.1, z0 + 0.5 + sp/2 + j * sp); root.add(l); });
+    C.dur = 5;
+    C.update = p => {
+      bars.forEach(b => {
+        const q = ease(Math.min(1, Math.max(0, (p - b.delay) / Math.max(0.2, 1 - b.delay))));
+        const h = b.v == null ? 0.001 : Math.max(0.001, b.v * k * q);
+        b.m.scale.y = h; b.m.position.y = h / 2;
+        if (b.vl){ b.vl.visible = showV && q > 0.98; b.vl.position.set(b.m.position.x, h + 0.25, b.m.position.z); }
+      });
+    };
+    camera.position.set(W * 0.75, 11, Dp + 9); controls.target.set(0, 3, 0);
+  }
+
+  if (C.mode === 'ribbon'){
+    const W = 18, sp = 2.2, Dp = n * sp + 1, x0 = -W/2, z0 = -Dp/2;
+    const X = y => x0 + W * (y - C.y0) / (C.y1 - C.y0);
+    axis(root, th, x0, z0, W, Dp, H, top);
+    const step = Math.max(1, Math.ceil((C.y1 - C.y0) / 6));
+    for (let y = C.y0; y <= C.y1; y += step){ const l = label(String(y), 0.5, th.dim, null, [0.5, 1]); l.position.set(X(y), -0.25, z0 + Dp + 0.1); root.add(l); }
+    const tubes = [];
+    C.ents.forEach((e,i) => {
+      const z = z0 + 0.5 + sp/2 + i * sp;
+      const pts = [...D.byEnt.get(e)].filter(([y]) => y >= C.y0 && y <= C.y1).sort((a,b) => a[0]-b[0]).map(([y,v]) => new THREE.Vector3(X(y), Math.max(0, v) * k, z));
+      if (pts.length < 2) return;
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const seg = Math.min(600, pts.length * 12), rad = 8;
+      const geo = new THREE.TubeGeometry(curve, seg, 0.16, rad, false);
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:PALETTE[i], roughness:.35, emissive:PALETTE[i], emissiveIntensity:.15}));
+      geo.setDrawRange(0, 0); root.add(m);
+      // sombra en el piso
+      const sh = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p.x, 0.02, z))), new THREE.LineBasicMaterial({color:PALETTE[i], transparent:true, opacity:.35}));
+      root.add(sh);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), new THREE.MeshStandardMaterial({color:PALETTE[i]}));
+      root.add(head);
+      const nm = label(e, 0.5, th.text, null, [1, 0.5]); nm.position.set(x0 - 0.3, 0.2, z); root.add(nm);
+      const vl = label('', 0.55, '#18263a', PALETTE[i], [0.5, 0]); vl.visible = showV; root.add(vl);
+      tubes.push({geo, seg, rad, curve, head, vl, e, first:pts[0].x});
+    });
+    C.dur = 7;
+    C.update = p => {
+      const yf = C.y0 + (C.y1 - C.y0) * p;
+      $('#ovYear').textContent = Math.round(yf);
+      tubes.forEach(t => {
+        const xNow = X(yf);
+        // fracción de la curva hasta xNow
+        const len = t.curve.points[t.curve.points.length - 1].x - t.first;
+        const f = len <= 0 ? 1 : Math.min(1, Math.max(0, (xNow - t.first) / len));
+        t.geo.setDrawRange(0, Math.floor(t.seg * f) * t.rad * 6);
+        const pt = t.curve.getPoint(Math.max(0.0001, f));
+        t.head.position.copy(pt); t.head.visible = f > 0;
+        t.vl.position.set(pt.x, pt.y + 0.45, pt.z); t.vl.visible = showV && f > 0;
+        const v = valueAt(t.e, yf); setText(t.vl, v == null ? '' : fmt(v));
+      });
+    };
+    camera.position.set(4, 10, Dp + 13); controls.target.set(0, 3.5, 0);
+  }
+  controls.update(); resize(); C.update(0);
+}
+
+$$('.mode').forEach(b => b.onclick = () => {
+  $$('.mode').forEach(x => x.classList.toggle('on', x === b));
+  C.mode = b.dataset.mode; buildScene();
+});
+$('#dark').onchange = buildScene; $('#vals').onchange = buildScene;
+$('#play').onclick = () => { C.t = 0; C.done = 0; };
+
+/* ===== composición para imagen y video ===== */
+function compose(ctx, w, h){
+  const th = theme(), u = w / 1280;
+  ctx.fillStyle = th.css; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(renderer.domElement, 0, 0, w, h);
+  ctx.fillStyle = th.text; ctx.textBaseline = 'top';
+  ctx.font = `800 ${38*u}px Fraunces, Georgia, serif`; ctx.fillText(C.title, 30*u, 24*u, w * 0.8);
+  ctx.globalAlpha = .75; ctx.font = `500 ${18*u}px Inter, Arial, sans-serif`; ctx.fillText(C.unit, 30*u, 74*u);
+  ctx.globalAlpha = .6; ctx.font = `400 ${14*u}px Inter, Arial, sans-serif`; ctx.textBaseline = 'bottom'; ctx.fillText(C.src, 30*u, h - 16*u, w * 0.62);
+  const yr = $('#ovYear').textContent;
+  if (yr){ ctx.globalAlpha = .85; ctx.textAlign = 'right'; ctx.font = `800 ${104*u}px Fraunces, Georgia, serif`; ctx.fillText(yr, w - 30*u, h - 6*u); ctx.textAlign = 'left'; }
+  ctx.globalAlpha = 1;
+}
+function snapshot(w = 1920, h = 1080){
+  renderer.render(scene, camera);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  compose(c.getContext('2d'), w, h);
+  return c.toDataURL('image/png');
+}
+function download(url, name){ const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const fileBase = () => (C.title || 'grafica').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'grafica';
+$('#png').onclick = () => { if (!root) return; download(snapshot(), fileBase() + '.png'); };
+
+let REC = null;
+$('#recBtn').onclick = () => {
+  if (!root) return;
+  if (REC){ REC.rec.stop(); return; }
+  if (!window.MediaRecorder){ alert('Tu navegador no puede grabar video. Usa Chrome o Edge.'); return; }
+  const types = ['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+  const type = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+  const rec = new MediaRecorder(c.captureStream(30), type ? {mimeType:type, videoBitsPerSecond:8e6} : undefined);
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    const ext = (rec.mimeType || type).includes('mp4') ? 'mp4' : 'webm';
+    download(URL.createObjectURL(new Blob(chunks, {type: rec.mimeType || type})), fileBase() + '.' + ext);
+    REC = null; $('#recBtn').textContent = '● Grabar video'; $('#recMsg').textContent = '¡Video descargado!';
+  };
+  REC = {rec, c, ctx:c.getContext('2d')};
+  C.t = 0; C.done = 0; rec.start(200);
+  $('#recBtn').textContent = '■ Detener'; $('#recMsg').textContent = 'Grabando… se detiene solo al terminar';
+};
+
+function toPoster(slot){
+  if (!root) return;
+  const url = snapshot(1600, 900).replace('image/png','image/png');
+  P.imgs[slot] = url; savePoster(); renderImgs();
+  $('#recMsg').textContent = `Imagen ${slot + 1} enviada al cartel ✓`;
+}
+$('#toP1').onclick = () => toPoster(0);
+$('#toP2').onclick = () => toPoster(1);
+
+/* ===== bucle ===== */
+const clock = new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  controls.autoRotate = $('#rotate').checked;
+  controls.update();
+  if (C.update){
+    C.t += dt * +$('#speed').value;
+    const p = Math.min(1, C.t / C.dur);
+    C.update(C.mode === 'race' || C.mode === 'ribbon' ? p : p);
+    if (p >= 1) C.done += dt;
+  }
+  renderer.render(scene, camera);
+  if (REC){ compose(REC.ctx, 1280, 720); if (C.done > 2.5) REC.rec.stop(); }
+}
+resize(); loop();
+
+/* ================= cartel ================= */
+const P = store.get('owid3d-poster', {f:{}, imgs:[null, null], size:'letter'});
+function syncPoster(){
+  $$('[data-p]').forEach(el => {
+    const k = el.dataset.p, v = el.value.trim(), out = $('#pp-' + k);
+    P.f[k] = el.value;
+    if (!out) return;
+    const def = {titulo:'Título del proyecto', autores:'Integrantes', escuela:'Feria de Ciencias', clave:'—', claveTxt:'', fuente:''}[k];
+    if (k === 'fuente') out.textContent = 'Fuente: ' + (v || 'Our World in Data (ourworldindata.org)');
+    else out.textContent = v || (def !== undefined ? def : '…');
+  });
+  savePoster();
+}
+function savePoster(){ if (!store.set('owid3d-poster', P)){ const lite = {...P, imgs:[null,null]}; store.set('owid3d-poster', lite); } }
+function renderImgs(){
+  const imgs = P.imgs.filter(Boolean), box = $('#pp-imgs');
+  box.className = 'imgs' + (imgs.length === 2 ? ' dual' : '');
+  box.innerHTML = imgs.length ? imgs.map(u => `<img src="${u}" alt="Gráfica">`).join('') : '<div class="ph0">Tus gráficas aparecerán aquí.<br>Envíalas desde la pestaña 3.</div>';
+  [0,1].forEach(i => {
+    const th = $('#th' + (i+1));
+    th.innerHTML = P.imgs[i] ? `<img src="${P.imgs[i]}" alt=""><button data-rm="${i}">Quitar</button>` : 'Imagen ' + (i+1);
+  });
+  $$('[data-rm]').forEach(b => b.onclick = () => { P.imgs[+b.dataset.rm] = null; savePoster(); renderImgs(); });
+}
+function fitPoster(){
+  const p = $('#poster'); if (!p.clientWidth) return;
+  p.style.fontSize = (p.clientWidth / 1056 * 12.5) + 'px';
+}
+const SIZES = {
+  letter: {page:'@page{size:11in 8.5in;margin:8mm}', pfs:'9.6pt', ph:'calc(8.5in - 17mm)', hint:'Para la impresora de la escuela.'},
+  tabloid:{page:'@page{size:17in 11in;margin:10mm}', pfs:'15pt', ph:'calc(11in - 21mm)', hint:'Necesitas una impresora que acepte hojas doble carta.'},
+  tile2:  {hint:'Sale en 4 hojas carta. Recorta el borde blanco de cada hoja y pégalas en orden (cada hoja dice su lugar). Pégalas sobre cartulina o foamboard.'},
+  tile3:  {hint:'Sale en 9 hojas carta. Recorta el borde blanco de cada hoja y pégalas en orden (cada hoja dice su lugar). Pégalas sobre cartulina o foamboard.'},
+  big:    {page:'@page{size:90cm 60cm;margin:10mm}', pfs:'31pt', ph:'calc(60cm - 21mm)', hint:'En la ventana de impresión elige “Guardar como PDF” y lleva el archivo a una imprenta o plotter (90 × 60 cm).'}
+};
+function setSize(){
+  const v = $('#psize').value, z = SIZES[v].page ? SIZES[v] : SIZES.letter;
+  $('#pageSize').textContent = z.page;
+  $('#poster').style.setProperty('--pfs', z.pfs);
+  $('#poster').style.setProperty('--ph', z.ph);
+  $('#psizeHint').textContent = SIZES[v].hint;
+  P.size = v; savePoster();
+}
+function buildTiles(n){
+  const box = $('#tiles'); box.innerHTML = '';
+  const W = 11 * 96 - 8 * 96 / 25.4 - 12 * 96 / 25.4, H = 8.5 * 96 - 8 * 96 / 25.4 - 12 * 96 / 25.4; // px por hoja
+  const k = n * n;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+    const t = document.createElement('div'); t.className = 'tile';
+    const clip = document.createElement('div'); clip.className = 'clip';
+    const p = $('#poster').cloneNode(true);
+    p.removeAttribute('id'); p.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    Object.assign(p.style, {width:(W * n) + 'px', height:(H * n) + 'px', left:(-c * W) + 'px', top:(-r * H) + 'px', fontSize:(9.6 * n) + 'pt'});
+    clip.appendChild(p); t.appendChild(clip);
+    const l = document.createElement('div'); l.className = 'lbl';
+    l.textContent = `Hoja ${r * n + c + 1} de ${k} · fila ${r + 1}, columna ${c + 1} — recorta el borde blanco`;
+    t.appendChild(l);
+    // marcas de corte en las esquinas del área impresa
+    [['left','top','border-right-width','border-bottom-width'],['right','top','border-left-width','border-bottom-width'],['left','bottom','border-right-width','border-top-width'],['right','bottom','border-left-width','border-top-width']].forEach(([x,y,b1,b2]) => {
+      const m = document.createElement('div'); m.className = 'mk'; m.style[x] = 0; m.style[y] = 0; m.style[b1] = '.3mm'; m.style[b2] = '.3mm'; t.appendChild(m);
+    });
+    box.appendChild(t);
+  }
+}
+$$('[data-p]').forEach(el => { el.value = P.f[el.dataset.p] || ''; el.oninput = syncPoster; });
+$('#psize').value = SIZES[P.size] ? P.size : 'letter'; $('#psize').onchange = setSize;
+$('#print').onclick = () => {
+  const v = $('#psize').value;
+  if (v === 'tile2' || v === 'tile3'){
+    buildTiles(v === 'tile2' ? 2 : 3);
+    document.body.classList.add('print-tiles');
+    $('#pageSize').textContent = '@page{size:11in 8.5in;margin:4mm}';
+    window.print();
+    document.body.classList.remove('print-tiles'); $('#tiles').innerHTML = ''; setSize();
+    return;
+  }
+  setSize(); window.print();
+};
+$('#clearP').onclick = () => {
+  if (!confirm('¿Borrar todo el cartel?')) return;
+  $$('[data-p]').forEach(el => el.value = ''); P.imgs = [null, null]; syncPoster(); renderImgs();
+};
+syncPoster(); renderImgs(); setSize();
+/* ================= equipo ================= */
+const ROLES = ['Coordinador(a)','Investigador(a) de datos','Diseñador(a) de gráficas','Diseñador(a) del cartel','Expositor(a)'];
+const GUION = ['Saludo y pregunta','Hipótesis','De dónde sacamos los datos','Explicar la gráfica / video','Dato clave','Conclusión y lo que sigue'];
+const DEFAULT_TASKS = ['Elegir tema y pregunta','Encontrar la gráfica en Our World in Data','Revisar la fuente (pestaña Sources)','Cargar datos y crear gráficas 3D','Grabar el video','Escribir los textos del cartel','Imprimir el cartel','Ensayar la exposición'];
+const T = store.get('owid3d-team', null) || {f:{}, members:ROLES.map(r => ({n:'', r})), guion:{}, tasks:DEFAULT_TASKS.map(t => ({t, who:'', d:'', ok:false})), synced:{}};
+const saveTeam = () => store.set('owid3d-team', T);
+const esc = v => String(v || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const names = () => T.members.map(m => m.n.trim()).filter(Boolean);
+const whoSelect = (val, attr) => `<select ${attr}><option value="">—</option>${names().map(n => `<option ${n === val ? 'selected' : ''}>${esc(n)}</option>`).join('')}${val && !names().includes(val) ? `<option selected>${esc(val)}</option>` : ''}</select>`;
+
+$('#tm-tema').innerHTML = '<option value="">Elige un tema…</option>' + TOPICS.map((o,i) => `<option value="${i}">${o.tag}: ${o.t}</option>`).join('') + '<option value="otro">Otro tema (lo buscamos nosotros)</option>';
+
+function renderMembers(){
+  $('#tm-members').innerHTML = T.members.map((m,i) => `<tr><td><input type="text" data-mi="${i}" value="${esc(m.n)}" placeholder="Nombre ${i+1}"></td>
+    <td><select data-mr="${i}">${ROLES.map(r => `<option ${r === m.r ? 'selected' : ''}>${r}</option>`).join('')}</select></td></tr>`).join('');
+  $$('[data-mi]').forEach(el => el.oninput = () => { T.members[+el.dataset.mi].n = el.value; saveTeam(); pushAuthors(); });
+  $$('[data-mi]').forEach(el => el.onchange = () => { renderGuion(); renderTasks(); });
+  $$('[data-mr]').forEach(el => el.onchange = () => { T.members[+el.dataset.mr].r = el.value; saveTeam(); });
+}
+function renderGuion(){
+  $('#tm-guion').innerHTML = GUION.map((g,i) => `<tr><td>${g}</td><td>${whoSelect(T.guion[i], `data-gi="${i}"`)}</td></tr>`).join('');
+  $$('[data-gi]').forEach(el => el.onchange = () => { T.guion[el.dataset.gi] = el.value; saveTeam(); });
+}
+function renderTasks(){
+  $('#tm-tasks').innerHTML = T.tasks.map((t,i) => `<tr><td><input type="text" data-tt="${i}" value="${esc(t.t)}"></td>
+    <td>${whoSelect(t.who, `data-tw="${i}"`)}</td><td><input type="text" data-td="${i}" value="${esc(t.d)}" placeholder="dd/mm"></td>
+    <td class="c"><input type="checkbox" data-tk="${i}" ${t.ok ? 'checked' : ''}></td></tr>`).join('');
+  $$('[data-tt]').forEach(el => el.oninput = () => { T.tasks[+el.dataset.tt].t = el.value; saveTeam(); });
+  $$('[data-tw]').forEach(el => el.onchange = () => { T.tasks[+el.dataset.tw].who = el.value; saveTeam(); });
+  $$('[data-td]').forEach(el => el.oninput = () => { T.tasks[+el.dataset.td].d = el.value; saveTeam(); });
+  $$('[data-tk]').forEach(el => el.onchange = () => { T.tasks[+el.dataset.tk].ok = el.checked; saveTeam(); });
+}
+$('#tm-addTask').onclick = () => { T.tasks.push({t:'', who:'', d:'', ok:false}); saveTeam(); renderTasks(); };
+
+// pasa datos al cartel sin borrar lo que el alumno ya cambió allá
+function pushToPoster(k, v){
+  const el = $(`[data-p=${k}]`); if (!el) return;
+  const prev = T.synced[k] || '';
+  if (!el.value.trim() || el.value === prev){ el.value = v; T.synced[k] = v; saveTeam(); syncPoster(); }
+}
+function pushAuthors(){
+  const n = names(), nm = (T.f.nombre || '').trim();
+  pushToPoster('autores', (nm ? 'Equipo ' + nm + '\n' : '') + n.join('\n'));
+}
+function temaChanged(){
+  const v = T.f.tema;
+  $('#tm-otro-w').style.display = v === 'otro' ? 'block' : 'none';
+  if (v !== '' && v !== 'otro' && v != null){ $('#link').value = 'https://ourworldindata.org/grapher/' + TOPICS[+v].slug; }
+  else if (v === 'otro' && /ourworldindata\.org\/grapher\//.test(T.f.otro || '')) $('#link').value = T.f.otro.trim();
+}
+$$('[data-t]').forEach(el => {
+  const k = el.dataset.t;
+  if (el.type === 'checkbox') el.checked = !!T.f[k]; else el.value = T.f[k] || '';
+  const h = () => {
+    T.f[k] = el.type === 'checkbox' ? el.checked : el.value; saveTeam();
+    if (k === 'pregunta') pushToPoster('pregunta', el.value);
+    if (k === 'hipotesis') pushToPoster('hipotesis', el.value);
+    if (k === 'grupo') pushToPoster('escuela', el.value);
+    if (k === 'nombre') pushAuthors();
+    if (k === 'tema' || k === 'otro') temaChanged();
+  };
+  el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', h);
+});
+$('#tm-next').onclick = () => {
+  if (!T.f.ok && !confirm('El profesor todavía no da el visto bueno. ¿Continuar de todos modos?')) return;
+  showTab(1);
+};
+$('#tm-print').onclick = () => {
+  const ps = $('#pageSize').textContent;
+  document.body.classList.add('print-team'); $('#pageSize').textContent = '@page{size:letter portrait;margin:12mm}';
+  window.print();
+  document.body.classList.remove('print-team'); $('#pageSize').textContent = ps;
+};
+$('#tm-clear').onclick = () => {
+  if (!confirm('¿Borrar todo el plan del equipo?')) return;
+  try{ localStorage.removeItem('owid3d-team'); }catch(e){}
+  location.reload();
+};
+renderMembers(); renderGuion(); renderTasks(); temaChanged();
+</script>
+</body>
+</html>
