@@ -22,7 +22,7 @@
   .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .top h1{font-family:"Fraunces",Georgia,serif;font-size:34px;margin:4px 0 2px;line-height:1.1}
   .top p{margin:0 0 16px;color:#cdd8e8;max-width:720px}
-  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
   nav button{background:transparent;color:#cdd8e8;border:none;border-radius:12px 12px 0 0;padding:12px 18px;font:600 14.5px "Inter",sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
   nav button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.15);font-size:12.5px}
   nav button.on{background:var(--paper);color:var(--navy)}
@@ -138,6 +138,12 @@
   .ok-box input[type=checkbox]{accent-color:var(--teal);width:20px;height:20px}
   .lead-in{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
   @media (max-width:900px){.studio,.pwrap,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.pform{position:static;max-height:none}}
+  .save{display:flex;gap:8px;margin-left:auto;align-items:center;padding-bottom:8px}
+  .save button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:7px 12px;font:600 13px "Inter",sans-serif;cursor:pointer}
+  .save button:hover{background:rgba(255,255,255,.22)}
+  .save span{font-size:12px;color:#cdd8e8}
+  .embed{width:100%;height:560px;border:0;border-radius:12px;background:#fff}
+  .manual td input{padding:7px 8px}
   #tiles{display:none}
   .tile{position:relative;width:calc(11in - 8mm);height:calc(8.5in - 8mm);break-after:page;overflow:hidden}
   .tile:last-child{break-after:auto}
@@ -175,6 +181,10 @@
     <button data-tab="2"><span class="n">2</span>Carga tus datos</button>
     <button data-tab="3"><span class="n">3</span>Gráfica 3D</button>
     <button data-tab="4"><span class="n">4</span>Cartel</button>
+    <div class="save"><span id="saveMsg">Se guarda solo en esta computadora</span>
+      <button id="projSave" title="Descarga un archivo con todo su avance">💾 Guardar proyecto</button>
+      <button id="projOpen" title="Abre un archivo de proyecto guardado">📂 Abrir proyecto</button>
+      <input type="file" id="projFile" accept=".json,application/json" hidden></div>
   </nav>
 </div></div>
 
@@ -312,6 +322,24 @@
     <div class="msg" id="msg"></div>
   </div>
 
+  <div class="card" id="embedCard" style="display:none">
+    <h3>Gráfica original de Our World in Data</h3>
+    <p class="sub" style="margin-bottom:10px">Explórenla aquí mismo: cambien países, años y vistas. En la pestaña <b>Table</b> pueden leer los números exactos.</p>
+    <iframe class="embed" id="embed" loading="lazy" allow="web-share; clipboard-write" title="Gráfica de Our World in Data"></iframe>
+  </div>
+
+  <div class="card">
+    <details id="manualBox"><summary style="cursor:pointer;font-weight:700">¿No se pudieron cargar los datos? Escríbanlos a mano</summary>
+      <p class="sub" style="margin:8px 0 6px">Lean los valores en la pestaña <b>Table</b> de la gráfica de OWID y cópienlos aquí. Mínimo 2 años y 1 país.</p>
+      <div class="row">
+        <div class="grow"><label for="mTitle">Título del dato</label><input type="text" id="mTitle" placeholder="Ej. Población que usa internet"></div>
+        <div class="grow"><label for="mUnit">Unidad</label><input type="text" id="mUnit" placeholder="Ej. % de la población"></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:10px"><table class="tt manual"><thead><tr><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="bar" style="justify-content:flex-end"><button class="btn" id="mUse">Usar estos datos</button></div>
+    </details>
+  </div>
+
   <div class="card" id="pick" style="display:none">
     <div class="two">
       <div>
@@ -372,6 +400,9 @@
         <button class="btn teal" id="toP2">Enviar al cartel (imagen 2)</button>
         <span class="rec" id="recMsg"></span>
       </div>
+      <details style="margin-top:14px" id="embed3Box"><summary style="cursor:pointer;font-weight:700">Ver la gráfica original de Our World in Data</summary>
+        <iframe class="embed" id="embed3" loading="lazy" allow="web-share; clipboard-write" title="Gráfica de Our World in Data" style="margin-top:10px"></iframe>
+      </details>
     </div>
   </div>
 </section>
@@ -511,6 +542,7 @@ async function loadFromLink(){
   const m = link.match(/ourworldindata\.org\/grapher\/([a-z0-9\-]+)/i);
   if (!m){ say('Ese enlace no parece una gráfica de Our World in Data. Debe contener <b>/grapher/</b>.'); return; }
   D.slug = m[1];
+  showEmbed(link);
   say('Cargando datos…', true);
   try{
     const r = await fetch(`https://ourworldindata.org/grapher/${D.slug}.csv?v=1&csvType=full&useColumnShortNames=false`);
@@ -520,7 +552,7 @@ async function loadFromLink(){
     try{ const mr = await fetch(`https://ourworldindata.org/grapher/${D.slug}.metadata.json?v=1&csvType=full&useColumnShortNames=false`); if (mr.ok) meta = await mr.json(); }catch(e){}
     ingest(text, meta);
   }catch(e){
-    say('No se pudo descargar desde aquí (puede ser la red de la escuela). Abre la gráfica, toca <b>Download</b>, descarga los datos y súbelos en el recuadro.');
+    say('No se pudieron descargar los datos automáticamente. Opciones: 1) en la gráfica toca <b>Download</b> y sube el archivo en el recuadro, o 2) abre <b>“Escríbanlos a mano”</b> y copia los valores de la gráfica de abajo.'); $('#manualBox').open = true;
   }
 }
 $('#loadLink').onclick = loadFromLink;
@@ -637,7 +669,7 @@ $('#go').onclick = () => {
   C.src = 'Fuente: Our World in Data' + (D.cite ? ' · ' + D.cite : '') + (D.slug ? ' · ourworldindata.org/grapher/' + D.slug : '');
   const pf = $('[data-p=fuente]');
   if (!pf.value.trim()){ pf.value = C.src.replace(/^Fuente: /,''); syncPoster(); }
-  showTab(3); buildScene();
+  saveChart(); showTab(3); buildScene();
 };
 
 /* ================= escena 3D ================= */
@@ -711,7 +743,6 @@ function axis(g, th, x, z, width, depth, H, top){
     g.add(new THREE.Line(geo, mat));
     const l = label(fmt(top * k / 4), 0.55, th.dim, null, [1, 0.5]); l.position.set(x - 0.2, y, z); g.add(l);
   }
-  if (C.unit){ const u = label(C.unit, 0.5, th.dim, null, [1, 0]); u.position.set(x - 0.2, H + 0.6, z); g.add(u); }
 }
 
 function buildScene(){
@@ -831,7 +862,7 @@ function buildScene(){
 
 $$('.mode').forEach(b => b.onclick = () => {
   $$('.mode').forEach(x => x.classList.toggle('on', x === b));
-  C.mode = b.dataset.mode; buildScene();
+  C.mode = b.dataset.mode; saveChart(); buildScene();
 });
 $('#dark').onchange = buildScene; $('#vals').onchange = buildScene;
 $('#play').onclick = () => { C.t = 0; C.done = 0; };
@@ -1037,8 +1068,8 @@ function pushAuthors(){
 function temaChanged(){
   const v = T.f.tema;
   $('#tm-otro-w').style.display = v === 'otro' ? 'block' : 'none';
-  if (v !== '' && v !== 'otro' && v != null){ $('#link').value = 'https://ourworldindata.org/grapher/' + TOPICS[+v].slug; }
-  else if (v === 'otro' && /ourworldindata\.org\/grapher\//.test(T.f.otro || '')) $('#link').value = T.f.otro.trim();
+  if (v !== '' && v !== 'otro' && v != null){ $('#link').value = 'https://ourworldindata.org/grapher/' + TOPICS[+v].slug; showEmbed($('#link').value); }
+  else if (v === 'otro' && /ourworldindata\.org\/grapher\//.test(T.f.otro || '')){ $('#link').value = T.f.otro.trim(); showEmbed($('#link').value); }
 }
 $$('[data-t]').forEach(el => {
   const k = el.dataset.t;
@@ -1069,6 +1100,109 @@ $('#tm-clear').onclick = () => {
   location.reload();
 };
 renderMembers(); renderGuion(); renderTasks(); temaChanged();
+
+/* ================= embebido, captura manual y progreso ================= */
+function grapherUrl(link){
+  const m = String(link || '').match(/ourworldindata\.org\/grapher\/([a-z0-9\-]+)(\?[^#\s]*)?/i);
+  if (!m) return null;
+  const q = new URLSearchParams(m[2] || ''); if (!q.has('tab')) q.set('tab', 'chart');
+  return `https://ourworldindata.org/grapher/${m[1]}?${q}`;
+}
+function showEmbed(link){
+  const u = grapherUrl(link); if (!u) return;
+  if ($('#embed').src !== u){ $('#embed').src = u; }
+  $('#embedCard').style.display = 'block';
+  if ($('#embed3').src !== u) $('#embed3').src = u;
+  $('#embed3Box').style.display = 'block';
+  store.set('owid3d-link', link);
+}
+$('#embed3Box').style.display = 'none';
+
+// tabla de captura manual: 6 países × 6 años
+(function(){
+  const t = $('.manual'), ny = 6, nr = 6;
+  t.tHead.rows[0].innerHTML = '<th style="min-width:150px">País / región</th>' + Array.from({length:ny}, (_,j) => `<th><input type="text" data-my="${j}" placeholder="Año ${j+1}" style="min-width:70px"></th>`).join('');
+  t.tBodies[0].innerHTML = Array.from({length:nr}, (_,i) => `<tr><td><input type="text" data-mn="${i}" placeholder="${i ? 'País ' + (i+1) : 'Mexico'}"></td>${Array.from({length:ny}, (_,j) => `<td><input type="text" inputmode="decimal" data-mv="${i}-${j}" style="min-width:70px"></td>`).join('')}</tr>`).join('');
+  const saved = store.get('owid3d-manual', {});
+  $$('.manual input, #mTitle, #mUnit').forEach(el => {
+    const k = el.id || el.dataset.my && 'y' + el.dataset.my || el.dataset.mn && 'n' + el.dataset.mn || 'v' + el.dataset.mv;
+    el.dataset.k = k; if (saved[k]) el.value = saved[k];
+    el.addEventListener('input', () => { const d = store.get('owid3d-manual', {}); d[k] = el.value; store.set('owid3d-manual', d); });
+  });
+})();
+$('#mUse').onclick = () => {
+  const years = $$('[data-my]').map(e => e.value.trim());
+  const title = $('#mTitle').value.trim() || 'Valor', lines = ['Entity,Year,"' + title.replace(/"/g,'""') + '"'], ents = [];
+  $$('[data-mn]').forEach(e => {
+    const n = e.value.trim(); if (!n) return;
+    let any = false;
+    years.forEach((y, j) => {
+      const raw = $(`[data-mv="${e.dataset.mn}-${j}"]`).value.trim().replace(/\s/g,'').replace(/,(?=\d{3}\b)/g,'').replace(',', '.');
+      if (/^\d{4}$/.test(y) && raw !== '' && !isNaN(+raw)){ lines.push(`"${n.replace(/"/g,'""')}",${y},${+raw}`); any = true; }
+    });
+    if (any) ents.push(n);
+  });
+  const yrs = new Set(lines.slice(1).map(l => l.split(',').slice(-2)[0]));
+  if (!ents.length || yrs.size < 2){ alert('Escriban al menos un país con valores en 2 años distintos (años de 4 cifras, ej. 2010).'); return; }
+  D.slug = ''; ingest(lines.join('\n'), null);
+  $('#ttl').value = title; $('#unit').value = $('#mUnit').value.trim();
+  D.sel = ents.slice(0, 8); renderEnts();
+  $('#y0').value = Math.min(...[...yrs].map(Number)); $('#y1').value = Math.max(...[...yrs].map(Number));
+  $('#pick').scrollIntoView({behavior:'smooth'});
+};
+
+// guardar la gráfica (solo los países elegidos) para no perderla al cerrar
+function saveChart(){
+  const series = {};
+  C.ents.forEach(e => { series[e] = [...D.byEnt.get(e)].filter(([y]) => y >= C.y0 && y <= C.y1); });
+  store.set('owid3d-chart', {mode:C.mode, y0:C.y0, y1:C.y1, ents:C.ents, title:C.title, unit:C.unit, src:C.src, series});
+  flashSaved();
+}
+function restoreChart(){
+  const ch = store.get('owid3d-chart', null);
+  if (!ch || !ch.ents || !ch.ents.length) return;
+  D.byEnt = new Map(Object.entries(ch.series).map(([e, a]) => [e, new Map(a)]));
+  Object.assign(C, {mode:ch.mode || 'race', y0:ch.y0, y1:ch.y1, ents:ch.ents, title:ch.title, unit:ch.unit, src:ch.src});
+  $$('.mode').forEach(x => x.classList.toggle('on', x.dataset.mode === C.mode));
+  buildScene();
+}
+let flashT = null;
+function flashSaved(){
+  const m = $('#saveMsg'); m.textContent = 'Avance guardado ✓';
+  clearTimeout(flashT); flashT = setTimeout(() => m.textContent = 'Se guarda solo en esta computadora', 2500);
+}
+document.addEventListener('input', () => { clearTimeout(flashSaved.t); flashSaved.t = setTimeout(flashSaved, 600); });
+
+// archivo de proyecto: para cambiar de computadora o tener respaldo
+$('#projSave').onclick = () => {
+  const data = {app:'datos-3d-feria', v:1, saved:new Date().toISOString(),
+    team:store.get('owid3d-team', null), poster:P, chart:store.get('owid3d-chart', null),
+    link:store.get('owid3d-link', ''), manual:store.get('owid3d-manual', {})};
+  const name = 'proyecto-' + ((T.f.nombre || 'equipo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'equipo') + '.json';
+  download(URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'})), name);
+  $('#saveMsg').textContent = 'Archivo descargado ✓ Guárdenlo en su USB o Drive';
+};
+$('#projOpen').onclick = () => $('#projFile').click();
+$('#projFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if (d.app !== 'datos-3d-feria') throw new Error('otro');
+    if (!confirm('Esto reemplaza el avance que hay en esta computadora por el del archivo. ¿Continuar?')) return;
+    const ok = [ d.team ? store.set('owid3d-team', d.team) : true, d.poster ? store.set('owid3d-poster', d.poster) : true,
+      d.chart ? store.set('owid3d-chart', d.chart) : true, store.set('owid3d-link', d.link || ''), store.set('owid3d-manual', d.manual || {}) ];
+    if (ok.includes(false)) alert('Este navegador no deja guardar todo (puede estar en modo incógnito). Se abrirá lo que se pueda.');
+    location.reload();
+  }catch(err){ alert('Ese archivo no es un proyecto de esta página.'); }
+  e.target.value = '';
+};
+
+// al abrir la página: recuperar enlace, gráfica embebida y gráfica 3D
+(function(){
+  const link = store.get('owid3d-link', '');
+  if (link){ $('#link').value = link; showEmbed(link); }
+  restoreChart();
+})();
 </script>
 </body>
 </html>
